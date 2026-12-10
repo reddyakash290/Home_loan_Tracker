@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home Loan Tracker</title>
+<meta name="claude:search" content="A home loan tracker for floating-rate Indian home loans. Log RBI repo rate changes and lump-sum prepayments, choose whether EMI or tenure stays the same, and see balance, interest paid, closure date and interest saved. Styled like a Google Material dashboard, similar to an EMI calculator with amortization schedule.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f8f9fa;--surface:#fff;--text:#202124;--muted:#5f6368;--line:#dadce0;--blue:#1a73e8;--blueSoft:#e8f0fe;--green:#188038;--greenSoft:#e6f4ea;--red:#d93025;--yellow:#f9ab00;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#202124;--surface:#2d2e31;--text:#e8eaed;--muted:#9aa0a6;--line:#44474a;--blue:#8ab4f8;--blueSoft:#2a3a55;--green:#81c995;--greenSoft:#23382b;--red:#f28b82;--yellow:#fdd663;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#202124;--surface:#2d2e31;--text:#e8eaed;--muted:#9aa0a6;--line:#44474a;--blue:#8ab4f8;--blueSoft:#2a3a55;--green:#81c995;--greenSoft:#23382b;--red:#f28b82;--yellow:#fdd663;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Roboto,"Google Sans",Arial,sans-serif;font-size:14px}
+header{background:var(--surface);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;align-items:center;gap:12px}
+header h1{font-size:20px;font-weight:500;margin:0}
+.logo{width:32px;height:32px;border-radius:8px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700}
+main{max-width:1100px;margin:0 auto;padding:20px 16px 48px}
+.grid{display:grid;gap:12px}
+.stats{grid-template-columns:repeat(auto-fit,minmax(160px,1fr));margin-bottom:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat .l{color:var(--muted);font-size:12px;letter-spacing:.3px}
+.stat .v{font-size:22px;font-weight:500;margin-top:6px}
+.stat .s{font-size:12px;color:var(--muted);margin-top:4px}
+.good{color:var(--green)}
+h2{font-size:16px;font-weight:500;margin:0 0 12px}
+.two{grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-bottom:16px}
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+input,select{width:100%;height:40px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--text);padding:0 10px;font:inherit}
+input:focus,select:focus{outline:2px solid var(--blue);border-color:transparent}
+button{font:inherit;cursor:pointer}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:20px;height:36px;padding:0 20px;font-weight:500}
+:root:not([data-theme="light"]) .btn{color:#202124}
+.chip{display:inline-block;padding:2px 10px;border-radius:12px;font-size:12px;font-weight:500}
+.chip.r{background:var(--blueSoft);color:var(--blue)}
+.chip.p{background:var(--greenSoft);color:var(--green)}
+.ev{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.ev:first-child{border-top:0}
+.ev .t{flex:1}.ev small{color:var(--muted);display:block}
+.x{background:none;border:0;color:var(--muted);font-size:18px;width:32px;height:32px;border-radius:50%}
+.x:hover{background:var(--bg)}
+.scroll{overflow-x:auto;max-height:380px;overflow-y:auto}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{text-align:right;padding:8px 10px;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{position:sticky;top:0;background:var(--surface);color:var(--muted);font-weight:500;border-bottom:1px solid var(--line)}
+tr.now td{background:var(--blueSoft)}
+tr.evr td{font-weight:500}
+.legend{display:flex;gap:16px;color:var(--muted);font-size:12px;margin-top:8px}
+.legend i{display:inline-block;width:12px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.hint{color:var(--muted);font-size:12px;margin-top:8px}
+:root{--bg:#f5f5f7;--line:#d2d2d7;--blue:#0071e3;--blueSoft:#e5f1ff;--text:#1d1d1f;--muted:#6e6e73;--greenSoft:#e3f8e9}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--surface:#1c1c1e;--line:#3a3a3c;--blue:#2997ff;--blueSoft:#10304d;--text:#f5f5f7;--muted:#a1a1a6;--greenSoft:#12341d}}
+:root[data-theme="dark"]{--bg:#000;--surface:#1c1c1e;--line:#3a3a3c;--blue:#2997ff;--blueSoft:#10304d;--text:#f5f5f7;--muted:#a1a1a6}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 78%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line);padding:12px 24px}
+header h1{font-size:17px;font-weight:600}
+.logo{background:linear-gradient(135deg,#0071e3,#af52de);border-radius:50%}
+.hero{max-width:1100px;margin:0 auto;padding:48px 16px 8px;text-align:center}
+.hero h2{font-size:clamp(34px,7vw,64px);line-height:1.05;font-weight:700;letter-spacing:-.03em;margin:0;background:linear-gradient(90deg,#0071e3,#af52de 40%,#ff2d55 70%,#ff9f0a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{font-size:clamp(16px,2.4vw,21px);color:var(--muted);margin:14px 0 0}
+.card{border:0;border-radius:28px;padding:24px;box-shadow:0 2px 12px rgba(0,0,0,.06)}
+h2{font-size:21px;font-weight:600;letter-spacing:-.01em;margin-bottom:16px}
+.stats{gap:14px}
+.stat{color:#fff;min-height:132px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:none}
+.stat .l{color:rgba(255,255,255,.85);font-size:13px;font-weight:500}
+.stat .v{font-size:28px;font-weight:700;letter-spacing:-.02em;color:#fff}
+.stat .s{color:rgba(255,255,255,.8)}
+.t0{background:linear-gradient(135deg,#0071e3,#5ac8fa)}
+.t1{background:linear-gradient(135deg,#af52de,#5e5ce6)}
+.t2{background:linear-gradient(135deg,#ff9f0a,#ff453a)}
+.t3{background:linear-gradient(135deg,#30d158,#00c7be)}
+.t4{background:linear-gradient(135deg,#ff2d55,#ff6482)}
+.t5{background:linear-gradient(135deg,#34c759,#a2e84b)}
+.card:has(#chart){background:#1d1d1f;--surface:#1d1d1f;--text:#f5f5f7;--muted:#a1a1a6;--line:#3a3a3c;--blue:#2997ff;color:#f5f5f7}
+.btn{background:linear-gradient(135deg,#0071e3,#5e5ce6);color:#fff!important;height:40px;padding:0 26px;border-radius:980px}
+input,select{background:var(--bg);border:1px solid transparent;border-radius:12px;height:44px}
+input:focus,select:focus{outline:2px solid var(--blue)}
+.chip{padding:3px 12px}
+.chip.r{background:linear-gradient(135deg,#0071e3,#5ac8fa);color:#fff}
+.chip.p{background:linear-gradient(135deg,#30d158,#00c7be);color:#fff}
+th{background:var(--surface)}
+tr.now td{background:var(--blueSoft)}
+</style>
+</head>
+<body>
+<header><div class="logo">₹</div><h1>Home Loan Tracker</h1></header>
+<section class="hero"><h2>Own your home, sooner.</h2><p>Track every EMI, every rate change, every lump sum.</p></section>
+<main>
+<div class="grid stats" id="stats"></div>
+
+<div class="grid two">
+ <div class="card">
+  <h2>Loan details</h2>
+  <div class="fields">
+   <div><label>Loan amount (₹)</label><input id="p" type="number" min="0"></div>
+   <div><label>First EMI month</label><input id="start" type="month"></div>
+   <div><label>Monthly EMI (₹)</label><input id="emi" type="number" min="0"></div>
+   <div><label>Interest rate (% p.a.)</label><input id="rate" type="number" step="0.05"></div>
+   
+  </div>
+  <div class="hint" id="lh">Enter your all-in interest rate and the EMI you actually pay. Your tenure is worked out for you. Values shown are samples. If your EMI changes later, log it under “EMI change”.</div>
+ </div>
+ <div class="card">
+  <h2>Balance over time</h2>
+  <svg id="chart" viewBox="0 0 600 220" width="100%" role="img" aria-label="Balance over time"></svg>
+  <div class="legend"><span><i style="background:var(--blue)"></i>Your plan</span><span><i style="background:var(--muted)"></i>Without lump sums</span><span><i style="background:var(--yellow)"></i>Today</span></div>
+ </div>
+</div>
+
+<div class="grid two">
+ <div class="card">
+  <h2>Add rate change or lump sum</h2>
+  <div class="fields">
+   <div><label>Type</label><select id="et"><option value="rate">Interest rate change</option><option value="pre">Lump sum payment</option><option value="emi">EMI change</option></select></div>
+   <div><label>Effective month</label><input id="ed" type="month"></div>
+   <div id="rw"><label>New interest rate (%)</label><input id="er" type="number" step="0.05"></div>
+   <div id="aw" hidden><label id="al">Amount (₹)</label><input id="ea" type="number" min="0"></div>
+   <div style="grid-column:1/-1"><label>What should happen?</label><select id="em"></select></div>
+  </div>
+  <div style="margin-top:12px"><button class="btn" id="add">Add</button></div>
+  <div class="hint" id="msg"></div>
+ </div>
+ <div class="card"><h2>History</h2><div id="evs"></div></div>
+</div>
+
+<div class="card">
+ <h2>Payment schedule</h2>
+ <div class="scroll"><table><thead><tr><th>Month</th><th>Rate</th><th>EMI paid</th><th>Interest</th><th>Principal</th><th>Lump sum</th><th>Balance</th></tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+</main>
+<script>
+const $=s=>document.querySelector(s),KEY='homeloan_v1';
+let S={p:3500000,start:'2025-04',emi:32000,rate:8.75,ev:[]};
+try{const x=localStorage.getItem(KEY);if(x)S=Object.assign(S,JSON.parse(x))}catch(e){}
+if(S.repo!==undefined){const sp=S.spread||0;S.rate=S.repo+sp;S.ev.forEach(e=>{if(e.repo!==undefined){e.rate=e.repo+sp;delete e.repo}});delete S.repo;delete S.spread}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const mi=s=>{const[a,b]=s.split('-').map(Number);return a*12+b-1};
+const ym=m=>Math.floor(m/12)+'-'+String(m%12+1).padStart(2,'0');
+const lab=s=>{const[a,b]=s.split('-');return new Date(a,b-1,1).toLocaleString('en-IN',{month:'short',year:'numeric'})};
+const inr=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const pmt=(B,r,n)=>r?B*r/(1-Math.pow(1+r,-n)):B/n;
+const nper=(B,r,E)=>r?Math.max(1,Math.ceil(-Math.log(1-B*r/E)/Math.log(1+r))):Math.ceil(B/E);
+const dur=m=>{const y=Math.floor(m/12),r=m%12;return (y?y+' yr ':'')+(r?r+' mo':'')||'0 mo'};
+
+function sim(withPre){
+ let r=S.rate/1200,B=+S.p,E=+S.emi;if(E<=B*r+1)E=B*r*1.01+1;let rem=nper(B,r,E),rows=[],k=0,base=mi(S.start);
+ const evs=[...S.ev].sort((a,b)=>mi(a.d)-mi(b.d));
+ for(let i=0;i<1200&&B>0.5;i++){
+  const d=base+i,notes=[];let pre=0;
+  while(k<evs.length&&mi(evs[k].d)<=d){
+   const e=evs[k++];
+   if(e.t==='rate'){
+    r=e.rate/1200;notes.push('rate');
+    if(e.m==='emi')E=pmt(B,r,rem);
+    else{if(E<=B*r+1)E=pmt(B,r,rem);rem=nper(B,r,E)}
+   }else if(e.t==='emi'){E=Math.max(+e.a,B*r*1.01+1);rem=nper(B,r,E);notes.push('emi')}else if(withPre){
+    const a=Math.min(e.a,B);pre+=a;B-=a;notes.push('pre');
+    if(B>0.5){if(e.m==='emi')E=pmt(B,r,rem);else rem=nper(B,r,E)}
+   }
+  }
+  if(B<=0.5){rows.push({d:ym(d),rate:r*1200,int:0,prin:0,pre,emi:0,close:0,notes});break}
+  const int=B*r;let paid,prin;
+  if(B+int<=E+0.5){paid=B+int;prin=B}else{paid=E;prin=E-int}
+  const close=B-prin;
+  rows.push({d:ym(d),rate:r*1200,int,prin,pre,emi:paid,close,notes,E});
+  B=close;rem=Math.max(rem-1,1);
+ }
+ return rows;
+}
+
+function render(){
+ const rows=sim(true),bl=sim(false),now=new Date(),nowYM=ym(now.getFullYear()*12+now.getMonth());
+ const paid=rows.filter(x=>x.d<=nowYM),last=paid[paid.length-1];
+ const out=last?last.close:+S.p,intPaid=paid.reduce((a,x)=>a+x.int,0);
+ const totInt=rows.reduce((a,x)=>a+x.int,0),blInt=bl.reduce((a,x)=>a+x.int,0);
+ const cur=rows.find(x=>x.d>=nowYM&&x.emi)||rows[rows.length-1];
+ const end=rows[rows.length-1],saved=blInt-totInt,mSaved=bl.length-rows.length;
+ let ci=0;const card=(l,v,s,c)=>`<div class="card stat t${ci++}"><div class="l">${l}</div><div class="v ${c||''}">${v}</div><div class="s">${s}</div></div>`;
+ $('#stats').innerHTML=
+  card('Outstanding balance',inr(out),Math.round((1-out/S.p)*100)+'% of principal repaid')+
+  card('Current EMI',inr(cur.emi||cur.E||0),'at '+cur.rate.toFixed(2)+'% p.a.')+
+  card('Interest paid so far',inr(intPaid),paid.length+' EMIs paid')+
+  card('Loan ends',lab(end.d),dur(rows.length)+' total')+
+  card('Total interest (lifetime)',inr(totInt),'projected')+
+  card('Saved by lump sums',inr(saved),mSaved>0?mSaved+' months shorter':'vs. no lump sums','good');
+ chart(rows,bl,nowYM);{const h=$('#lh');h.dataset.t=h.dataset.t||h.textContent;const lo=S.emi<=S.p*S.rate/1200+1;h.textContent=lo?'Your EMI is lower than the monthly interest, so the balance would never fall. Please check the EMI and rate.':h.dataset.t;h.style.color=lo?'var(--red)':''}
+ $('#tb').innerHTML=rows.map(x=>`<tr class="${x.d===nowYM?'now':''} ${x.notes.length?'evr':''}"><td>${lab(x.d)}</td><td>${x.rate.toFixed(2)}%</td><td>${inr(x.emi)}</td><td>${inr(x.int)}</td><td>${inr(x.prin)}</td><td>${x.pre?inr(x.pre):'–'}</td><td>${inr(x.close)}</td></tr>`).join('');
+ const evs=S.ev.map((e,i)=>({e,i})).sort((a,b)=>mi(a.e.d)-mi(b.e.d));
+ $('#evs').innerHTML=evs.length?evs.map(({e,i})=>`<div class="ev"><span class="chip ${e.t==='rate'?'r':'p'}">${e.t==='rate'?'Rate':e.t==='emi'?'EMI':'Lump sum'}</span><div class="t"><b>${e.t==='rate'?e.rate+'% interest rate':e.t==='emi'?inr(e.a)+' per month':inr(e.a)}</b><small>${lab(e.d)} · ${mtxt(e)}</small></div><button class="x" data-i="${i}" aria-label="Delete">×</button></div>`).join(''):'<div class="hint">Nothing logged yet. Add a repo change or a lump sum.</div>';
+ document.querySelectorAll('.x').forEach(b=>b.onclick=()=>{S.ev.splice(+b.dataset.i,1);save();render()});
+}
+const mtxt=e=>e.t==='emi'?'new EMI from this month':e.t==='rate'?(e.m==='emi'?'tenure kept, EMI changed':'EMI kept, tenure changed'):(e.m==='emi'?'EMI reduced':'tenure reduced');
+
+function chart(rows,bl,nowYM){
+ const W=600,H=220,L=44,B=24,T=8,n=Math.max(rows.length,bl.length,2),mx=+S.p||1;
+ const x=i=>L+(W-L-8)*i/(n-1),y=v=>T+(H-T-B)*(1-v/mx);
+ const path=a=>'M'+x(0)+','+y(S.p)+' '+a.map((r,i)=>'L'+x(i+1)+','+y(r.close)).join(' ');
+ let g='';
+ for(let k=0;k<=4;k++){const v=mx*k/4;g+=`<line x1="${L}" x2="${W-8}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="10" fill="var(--muted)">${v>=1e7?(v/1e7).toFixed(1)+'Cr':Math.round(v/1e5)+'L'}</text>`}
+ const idx=rows.findIndex(r=>r.d===nowYM);
+ const tl=idx>=0?`<line x1="${x(idx+1)}" x2="${x(idx+1)}" y1="${T}" y2="${H-B}" stroke="var(--yellow)" stroke-width="2"/>`:'';
+ const sy=+S.start.slice(0,4);
+ let lbl='';for(let k=0;k<=4;k++){const i=Math.round((n-1)*k/4);lbl+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--muted)">${sy+Math.floor((mi(S.start)%12+i)/12)}</text>`}
+ $('#chart').innerHTML=g+lbl+`<path d="${path(bl)}" fill="none" stroke="var(--muted)" stroke-width="2" stroke-dasharray="5 4"/><path d="${path(rows)}" fill="none" stroke="var(--blue)" stroke-width="2.5"/>`+tl;
+}
+
+['p','start','emi','rate'].forEach(k=>{const el=$('#'+k);el.value=S[k];el.oninput=()=>{S[k]=el.type==='number'?parseFloat(el.value)||0:el.value;if(S.p>0&&S.emi>0&&S.start){save();render()}}});
+const opts={rate:[['tenure','Keep EMI same (tenure changes)'],['emi','Keep tenure same (EMI changes)']],pre:[['tenure','Reduce tenure (keep EMI)'],['emi','Reduce EMI (keep tenure)']]};
+function mode(){const t=$('#et').value;$('#em').innerHTML=(opts[t]||[]).map(o=>`<option value="${o[0]}">${o[1]}</option>`).join('');$('#em').parentElement.hidden=t==='emi';$('#rw').hidden=t!=='rate';$('#aw').hidden=t==='rate';$('#al').textContent=t==='emi'?'New monthly EMI (₹)':'Lump sum amount (₹)'}
+$('#et').onchange=mode;mode();
+$('#ed').value=new Date().toISOString().slice(0,7);
+$('#add').onclick=()=>{
+ const t=$('#et').value,d=$('#ed').value,m=$('#em').value,msg=$('#msg');
+ if(!d){msg.textContent='Pick an effective month.';return}
+ if(t==='rate'){const v=parseFloat($('#er').value);if(isNaN(v)){msg.textContent='Enter the new interest rate.';return}S.ev.push({t,d,m,rate:v})}
+ else{const a=parseFloat($('#ea').value);if(!(a>0)){msg.textContent='Enter an amount.';return}S.ev.push({t,d,m,a})}
+ msg.textContent='Added.';save();render();
+};
+render();
+</script>
+</body>
+</html>
